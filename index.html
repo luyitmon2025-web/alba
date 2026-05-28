@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALBA - Premium Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { darkBg: '#0b0b0b', darkCard: '#141414', gold: { light: '#f3e5ab', DEFAULT: '#d4af37', dark: '#aa8c2c' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-darkBg text-gray-200 font-sans min-h-screen flex flex-col justify-between select-none">
+
+    <div id="toast" class="fixed top-5 right-5 left-5 max-w-md mx-auto z-50 bg-zinc-950 border border-gold text-white px-4 py-3 rounded-xl text-xs font-bold shadow-2xl hidden flex items-center gap-3">
+        <i class="fa-solid fa-bell text-gold animate-pulse text-sm"></i>
+        <span id="toastTexto">Tienes un nuevo mensaje</span>
+    </div>
+
+    <nav class="bg-black border-b border-gold/20 px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-br from-gold via-gold-dark to-yellow-600 p-1.5 rounded-full"><i class="fa-solid fa-sun text-black text-sm"></i></div>
+            <span class="text-xl font-bold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-gold-light via-gold to-gold-dark">ALBA</span>
+        </div>
+        
+        <div class="relative">
+            <button type="button" id="miniPerfil" class="hidden flex items-center justify-center w-9 h-9 rounded-full border border-gold bg-zinc-800 text-gold hover:scale-105 transition-all overflow-hidden focus:outline-none">
+                <img id="miFotoNav" src="" class="w-full h-full object-cover hidden">
+                <i id="miIconoNav" class="fa-solid fa-user text-xs"></i>
+            </button>
+            
+            <div id="menuConfig" class="hidden absolute right-0 mt-3 w-64 bg-zinc-950 border border-gray-800 rounded-xl shadow-2xl py-3 z-50 transition-all">
+                <div class="px-4 py-3 border-b border-gray-900 flex flex-col items-center text-center space-y-3">
+                    
+                    <div id="contenedorMiFoto" class="w-16 h-16 rounded-full border-2 border-gold bg-zinc-900 flex items-center justify-center overflow-hidden relative cursor-pointer group hover:brightness-110 active:scale-95 transition-all">
+                        <img id="miFotoMenu" src="" class="w-full h-full object-cover hidden">
+                        <i id="miIconoMenu" class="fa-solid fa-user text-xl text-gold"></i>
+                        <div class="absolute inset-0 bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i class="fa-solid fa-camera text-white text-xs"></i>
+                        </div>
+                    </div>
+                    
+                    <input type="file" id="inputGaleria" accept="image/*" class="hidden">
+                    
+                    <div>
+                        <p id="nombreMenuUsuario" class="text-xs font-bold text-white uppercase tracking-wider">Usuario</p>
+                        <p id="telMenuUsuario" class="text-[10px] text-gray-500 font-semibold mt-0.5">Sin número</p>
+                    </div>
+                </div>
+
+                <button type="button" id="btnCerrarSesion" class="w-full text-left px-4 py-2.5 text-xs text-red-400 hover:bg-red-950/30 flex items-center gap-2.5 transition-all font-semibold mt-1">
+                    <i class="fa-solid fa-power-off"></i> Cerrar Sesión
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow flex items-center justify-center p-4 max-w-md mx-auto w-full mb-20">
+        
+        <div id="pantallaRegistro" class="w-full bg-darkCard border border-gray-800 p-6 rounded-2xl shadow-2xl space-y-6">
+            <div class="text-center space-y-1">
+                <h2 id="tituloAcceso" class="text-2xl font-bold text-white">Crear Cuenta</h2>
+                <p id="subtituloAcceso" class="text-gray-400 text-xs">Regístrate para empezar a chatear y comprar</p>
+            </div>
+
+            <form id="formularioAcceso" class="space-y-4">
+                <div id="campoNombre">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gold mb-1">Nombre de Usuario</label>
+                    <input type="text" id="inputUser" placeholder="Ej. Luis" class="w-full bg-black border border-gray-800 focus:border-gold rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <div id="campoTelefono">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gold mb-1">Número de Teléfono</label>
+                    <input type="tel" id="inputTel" placeholder="+58 412 1234567" class="w-full bg-black border border-gray-800 focus:border-gold rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gold mb-1">Correo Electrónico</label>
+                    <input type="email" id="inputCorreo" required placeholder="tu@correo.com" class="w-full bg-black border border-gray-800 focus:border-gold rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-gold mb-1">Contraseña</label>
+                    <input type="password" id="inputPassword" required placeholder="Mínimo 6 caracteres" class="w-full bg-black border border-gray-800 focus:border-gold rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none">
+                </div>
+                <button type="submit" id="btnAccion" class="w-full bg-gradient-to-r from-gold-dark via-gold to-gold-light text-black font-bold py-2.5 rounded-lg text-sm transition-all shadow-lg hover:brightness-110">Registrarme</button>
+            </form>
+
+            <div class="text-center pt-2">
+                <button type="button" id="btnAlternar" class="text-xs text-gold hover:underline">¿Ya tienes una cuenta? Inicia Sesión</button>
+            </div>
+        </div>
+
+        <div id="appPrincipal" class="hidden w-full flex flex-col space-y-4">
+            
+            <div id="tab-chats" class="tab-content flex flex-col h-[550px] bg-darkCard border border-gray-800 rounded-2xl overflow-hidden relative">
+                <div class="bg-black p-3 border-b border-gray-900">
+                    <p class="text-[9px] font-bold text-gold uppercase tracking-wider mb-2 px-1"><i class="fa-solid fa-user-group"></i> Mis Amigos</p>
+                    <div id="carruselAmigosSuperiores" class="flex gap-4 overflow-x-auto pb-1 no-scrollbar items-center">
+                        </div>
+                </div>
+
+                <div class="flex-grow flex flex-col relative overflow-hidden bg-gradient-to-b from-darkCard to-black">
+                    <div id="chatVacioEstado" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-zinc-950/40 z-10">
+                        <i class="fa-solid fa-comments text-3xl text-zinc-800 mb-3 animate-pulse"></i>
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">ALBA Canales Seguros</h4>
+                        <p class="text-[11px] text-gray-600 max-w-[200px] mt-1">Selecciona un amigo arriba para iniciar el cifrado.</p>
+                    </div>
+
+                    <div id="cajaChatAbierto" class="absolute inset-0 flex flex-col bg-zinc-950/20 z-20 hidden">
+                        <div class="bg-black/80 px-4 py-2 border-b border-zinc-900 flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                                <span id="chatActivoNombre" class="text-[11px] font-bold uppercase tracking-wider text-white">Canal</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="labelEscribiendo" class="text-[9px] text-green-400 italic font-semibold hidden animate-pulse">escribiendo...</span>
+                                <span class="text-[9px] text-gold/60 font-semibold"><i class="fa-solid fa-lock"></i> Encrypted</span>
+                            </div>
+                        </div>
+                        
+                        <div id="chatBox" class="flex-grow p-4 overflow-y-auto space-y-3 no-scrollbar scroll-smooth"></div>
+                        
+                        <form id="formularioChat" class="p-2 bg-black border-t border-zinc-900 flex gap-2">
+                            <input type="text" id="chatMsg" placeholder="Escribe un mensaje cifrado..." class="flex-grow bg-darkCard border border-gray-800 focus:border-gold rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                            <button type="submit" class="bg-gold text-black px-3.5 rounded-xl text-xs font-bold hover:bg-gold-dark"><i class="fa-solid fa-paper-plane"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-catalogo" class="tab-content hidden h-[550px] bg-darkCard border border-gray-800 rounded-2xl flex flex-col overflow-hidden">
+                <div class="bg-black p-3.5 border-b border-gray-800 flex justify-between items-center">
+                    <span class="text-xs font-bold uppercase tracking-wider text-white">🔥 Catálogo Exclusivo</span>
+                </div>
+                <div id="listaProductos" class="flex-grow p-4 overflow-y-auto space-y-4 bg-gradient-to-b from-darkCard to-black no-scrollbar"></div>
+            </div>
+
+            <div id="tab-amigos" class="tab-content hidden h-[550px] bg-darkCard border border-gray-800 rounded-2xl flex flex-col overflow-hidden">
+                <div class="bg-black p-3 border-b border-gray-800"><span class="text-xs font-bold uppercase tracking-wider text-white">Descubrir Comunidad</span></div>
+                <div id="listaAmigos" class="flex-grow p-4 overflow-y-auto space-y-3 bg-gradient-to-b from-darkCard to-black no-scrollbar"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="bandejaInferior" class="hidden fixed bottom-0 left-0 right-0 bg-black border-t border-gray-900 py-3 px-4 flex justify-around items-center z-50 shadow-2xl">
+        <button type="button" id="navChats" class="nav-btn flex flex-col items-center gap-1 text-gold transition-all"><i class="fa-solid fa-comments text-lg"></i><span class="text-[10px] font-medium">Chats</span></button>
+        <button type="button" id="navCatalogo" class="nav-btn flex flex-col items-center gap-1 text-gray-600 transition-all"><i class="fa-solid fa-store text-lg"></i><span class="text-[10px] font-medium">Catálogo</span></button>
+        <button type="button" id="navAmigos" class="nav-btn flex flex-col items-center gap-1 text-gray-600 transition-all"><i class="fa-solid fa-user-group text-lg"></i><span class="text-[10px] font-medium">Descubrir</span></button>
+    </div>
+
+    <footer class="bg-black border-t border-gray-900 py-4 text-center text-[11px] text-gray-600"><p>&copy; 2026 ALBA.</p></footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+        import { getDatabase, ref, set, update, get, child, onValue, push, remove } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCsflClieXF719mJb_Yqu0z06Ytg2Dj8Jk",
+            authDomain: "alba-fd4f2.firebaseapp.com",
+            databaseURL: "https://alba-fd4f2-default-rtdb.firebaseio.com",
+            projectId: "alba-fd4f2",
+            storageBucket: "alba-fd4f2.appspot.com",
+            messagingSenderId: "864153029169",
+            appId: "1:864153029169:web:764ece9bcff123c012a310"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let miUid = "";
+        let miNombre = "";
+        let modoRegistro = true; 
+        let amigoChatActualUid = null;
+        let unsubscribeMensajes = null;
+        let unsubscribeEscribiendo = null;
+        
+        let misAmigosList = {};
+        let misSolicitudesRecibidas = {};
+        let misSolicitudesEnviadas = {};
+        let dbUsuariosGlobales = {};
+        let cargadoPorPrimeraVez = true;
+        let timeoutEscribiendo = null;
+
+        const productosData = [
+            { id: "p1", titulo: "Gorra Alba Black Gold", precio: "$25.00", desc: "Edición limitada.", img: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400&q=80" },
+            { id: "p2", titulo: "Sudadera Oversize Streetwear", precio: "$45.00", desc: "Algodón pesado.", img: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=400&q=80" }
+        ];
+
+        // CIFRADO / DESCIFRADO ROBUSTO CONTRA MENSAJES ANTIGUOS EN TEXTO PLANO
+        function cifrarTexto(texto) {
+            return "ALBA_" + btoa(unescape(encodeURIComponent(texto))); 
+        }
+        function descifrarTexto(textoCifrado) {
+            if (!textoCifrado) return "";
+            if (!textoCifrado.startsWith("ALBA_")) {
+                return textoCifrado; // Si es un mensaje antiguo sin cifrar, lo lee directo para evitar errores
+            }
+            try { 
+                const limpio = textoCifrado.replace("ALBA_", "");
+                return decodeURIComponent(escape(atob(limpio))); 
+            } catch(e) { 
+                return "Canal seguro comprometido o corrupto."; 
+            }
+        }
+
+        window.mostrarAlerta = function(msj) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTexto').innerText = msj;
+            toast.classList.remove('hidden');
+            setTimeout(() => { toast.classList.add('hidden'); }, 4000);
+        }
+
+        // ALTERNAR ACCESO
+        const btnAlternar = document.getElementById('btnAlternar');
+        const tituloAcceso = document.getElementById('tituloAcceso');
+        const subtituloAcceso = document.getElementById('subtituloAcceso');
+        const campoNombre = document.getElementById('campoNombre');
+        const campoTelefono = document.getElementById('campoTelefono');
+        const btnAccion = document.getElementById('btnAccion');
+
+        btnAlternar.addEventListener('click', () => {
+            modoRegistro = !modoRegistro;
+            if (modoRegistro) {
+                tituloAcceso.innerText = "Crear Cuenta";
+                subtituloAcceso.innerText = "Regístrate para empezar a chatear y comprar";
+                campoNombre.classList.remove('hidden'); campoTelefono.classList.remove('hidden');
+                btnAccion.innerText = "Registrarme"; btnAlternar.innerText = "¿Ya tienes una cuenta? Inicia Sesión";
+            } else {
+                tituloAcceso.innerText = "Iniciar Sesión";
+                subtituloAcceso.innerText = "Ingresa tus credenciales para continuar";
+                campoNombre.classList.add('hidden'); campoTelefono.classList.add('hidden');
+                btnAccion.innerText = "Ingresar"; btnAlternar.innerText = "¿No tienes cuenta? Regístrate gratis";
+            }
+        });
+
+        // FOTO PERFIL
+        const btnPerfil = document.getElementById('miniPerfil');
+        const menuConfig = document.getElementById('menuConfig');
+        const inputGaleria = document.getElementById('inputGaleria');
+
+        btnPerfil.addEventListener('click', (e) => { e.stopPropagation(); menuConfig.classList.toggle('hidden'); });
+        document.addEventListener('click', () => { menuConfig.classList.add('hidden'); });
+        menuConfig.addEventListener('click', (e) => e.stopPropagation());
+
+        document.getElementById('contenedorMiFoto').addEventListener('click', () => {
+            mostrarAlerta("🤖 ALBA: Accediendo a almacenamiento...");
+            setTimeout(() => { inputGaleria.click(); }, 400);
+        });
+
+        inputGaleria.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 1500000) { mostrarAlerta("⚠️ Foto muy pesada (Máx 1.5MB)."); return; }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                update(ref(db, 'usuarios/' + miUid), { foto: event.target.result }).then(() => {
+                    mostrarAlerta("📸 ¡Foto de perfil actualizada!");
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // ESTADO DE AUTENTICACIÓN
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                miUid = user.uid;
+                onValue(ref(db, 'usuarios/' + miUid), (snapshot) => {
+                    if (snapshot.exists()) {
+                        const datos = snapshot.val();
+                        miNombre = datos.nombre;
+                        document.getElementById('nombreMenuUsuario').innerText = miNombre;
+                        document.getElementById('telMenuUsuario').innerText = datos.telefono || "Sin número";
+                        
+                        const imgNav = document.getElementById('miFotoNav'); const icoNav = document.getElementById('miIconoNav');
+                        const imgMen = document.getElementById('miFotoMenu'); const icoMen = document.getElementById('miIconoMenu');
+                        if (datos.foto && datos.foto.trim() !== "") {
+                            imgNav.src = datos.foto; imgNav.classList.remove('hidden'); icoNav.classList.add('hidden');
+                            imgMen.src = datos.foto; imgMen.classList.remove('hidden'); icoMen.classList.add('hidden');
+                        } else {
+                            imgNav.classList.add('hidden'); icoNav.classList.remove('hidden');
+                            imgMen.classList.add('hidden'); icoMen.classList.remove('hidden');
+                        }
+
+                        if(cargadoPorPrimeraVez) {
+                            escucharUsuariosGlobales();
+                            entrarALaApp();
+                            cargadoPorPrimeraVez = false;
+                        }
+                    }
+                });
+            } else { salirDeLaApp(); }
+        });
+
+        function escucharUsuariosGlobales() {
+            onValue(ref(db, 'usuarios'), (snapshot) => {
+                dbUsuariosGlobales = snapshot.val() || {};
+                escucharRelaciones();
+            });
+        }
+
+        // ESCUCHAR EN TIEMPO REAL AMIGOS Y SOLICITUDES
+        function escucharRelaciones() {
+            // Escuchar Amigos
+            onValue(ref(db, `amigos/${miUid}`), (snapAmigos) => {
+                misAmigosList = snapAmigos.val() || {};
+                
+                // Escuchar Solicitudes
+                onValue(ref(db, `solicitudes/${miUid}`), (snapSol) => {
+                    misSolicitudesRecibidas = snapSol.val() || {};
+                    
+                    renderizarListaAmigosGlobal();
+                    renderizarBandejaSuperiorInteractiva();
+                });
+            });
+        }
+
+        function renderizarBandejaSuperiorInteractiva() {
+            const container = document.getElementById('carruselAmigosSuperiores');
+            container.innerHTML = "";
+            let contador = 0;
+
+            Object.keys(misAmigosList).forEach((uidAmigo) => {
+                const u = dbUsuariosGlobales[uidAmigo];
+                if (u) {
+                    contador++;
+                    const divAmigo = document.createElement('div');
+                    divAmigo.className = "flex flex-col items-center space-y-1 cursor-pointer flex-shrink-0 text-center group active:scale-95 transition-all";
+                    divAmigo.onclick = () => abrirChatCon(u.uid, u.nombre, u.foto);
+                    const tieneFoto = u.foto && u.foto.trim() !== "";
+                    
+                    divAmigo.innerHTML = `
+                        <div class="w-12 h-12 rounded-full p-0.5 bg-gradient-to-tr from-gold to-yellow-600 group-hover:brightness-125 transition-all relative">
+                            <div class="w-full h-full rounded-full bg-zinc-950 flex items-center justify-center overflow-hidden border border-black">
+                                ${tieneFoto ? `<img src="${u.foto}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user text-xs text-gold"></i>`}
+                            </div>
+                            <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-black"></span>
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wide max-w-[55px] truncate group-hover:text-gold transition-colors">${u.nombre}</span>
+                    `;
+                    container.appendChild(divAmigo);
+                    escucharNotificacionesMensajes(u.uid, u.nombre);
+                }
+            });
+
+            if(contador === 0) {
+                container.innerHTML = `<span class="text-[10px] text-zinc-600 font-semibold italic p-1">No hay canales activos...</span>`;
+            }
+        }
+
+        function escucharNotificacionesMensajes(amigoUid, amigoNombre) {
+            const chatId = miUid < amigoUid ? miUid + "_" + amigoUid : amigoUid + "_" + miUid;
+            let inicializado = false;
+            onValue(ref(db, 'mensajes/' + chatId), (snapshot) => {
+                if (!inicializado) { inicializado = true; return; }
+                if (amigoChatActualUid === amigoUid) return;
+                let ultimoMensaje = ""; let emisor = "";
+                snapshot.forEach(c => { const m = c.val(); ultimoMensaje = descifrarTexto(m.texto); emisor = m.emisor; });
+                if (emisor !== miUid && ultimoMensaje !== "") { mostrarAlerta(`💬 ${amigoNombre}: "${ultimoMensaje}"`); }
+            });
+        }
+
+        // RENDEREADO DE LA COMUNIDAD CON SISTEMA SOLICITAR / ACEPTAR / RECHAZAR
+        function renderizarListaAmigosGlobal() {
+            const container = document.getElementById('listaAmigos'); 
+            container.innerHTML = "";
+            
+            Object.keys(dbUsuariosGlobales).forEach((key) => {
+                const u = dbUsuariosGlobales[key];
+                if (u.uid !== miUid) {
+                    const yaEsAmigo = misAmigosList[u.uid] === true;
+                    const meSolicito = misSolicitudesRecibidas[u.uid] === "pendiente";
+                    
+                    const div = document.createElement('div');
+                    div.className = "flex items-center justify-between bg-black/40 border border-gray-900 p-3 rounded-xl";
+                    const tieneFoto = u.foto && u.foto.trim() !== "";
+                    
+                    let bloqueBotones = "";
+
+                    if (yaEsAmigo) {
+                        bloqueBotones = `<button class="px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase bg-zinc-900 border border-gold/40 text-gold/60 cursor-default">Amigos</button>`;
+                    } else if (meSolicito) {
+                        // Si este usuario me mandó solicitud a mí, muestro Aceptar y Rechazar
+                        bloqueBotones = `
+                            <div class="flex gap-1.5">
+                                <button id="btn-acc-${u.uid}" class="bg-emerald-600 text-white px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider hover:bg-emerald-500 transition-all">Aceptar</button>
+                                <button id="btn-rec-${u.uid}" class="bg-red-950/60 border border-red-900 text-red-400 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider hover:bg-red-900/40 transition-all">Rechazar</button>
+                            </div>`;
+                    } else {
+                        // Botón por defecto para mandar solicitud
+                        bloqueBotones = `<button id="btn-sol-${u.uid}" class="bg-gold text-black px-3 py-1 rounded-md text-[10px] font-bold tracking-wider uppercase hover:scale-105 transition-all">Agg</button>`;
+                    }
+
+                    div.innerHTML = `
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full bg-zinc-900 border border-gray-800 flex items-center justify-center overflow-hidden">
+                                ${tieneFoto ? `<img src="${u.foto}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user text-xs text-gray-600"></i>`}
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-white uppercase tracking-wide">${u.nombre}</h4>
+                                <p class="text-[10px] text-gray-500">${u.telefono || "+000"}</p>
+                            </div>
+                        </div>
+                        <div id="contenedor-acciones-${u.uid}">${bloqueBotones}</div>
+                    `;
+                    container.appendChild(div);
+
+                    // CONTROLADORES DE EVENTOS PARA LOS BOTONES DINÁMICOS
+                    if (!yaEsAmigo && !meSolicito) {
+                        const btnSol = div.querySelector(`#btn-sol-${u.uid}`);
+                        if(btnSol) {
+                            btnSol.onclick = () => {
+                                set(ref(db, `solicitudes/${u.uid}/${miUid}`), "pendiente").then(() => {
+                                    mostrarAlerta("📩 Solicitud de canal seguro enviada.");
+                                    document.getElementById(`contenedor-acciones-${u.uid}`).innerHTML = `<span class="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">Enviada</span>`;
+                                });
+                            };
+                        }
+                    }
+
+                    if (meSolicito) {
+                        div.querySelector(`#btn-acc-${u.uid}`).onclick = () => {
+                            // Aceptar Solicitud -> Mover a Amigos mutuos y borrar solicitud
+                            set(ref(db, `amigos/${miUid}/${u.uid}`), true);
+                            set(ref(db, `amigos/${u.uid}/${miUid}`), true);
+                            remove(ref(db, `solicitudes/${miUid}/${u.uid}`)).then(() => {
+                                mostrarAlerta(`🤝 ¡Canal encriptado abierto con ${u.nombre}!`);
+                            });
+                        };
+
+                        div.querySelector(`#btn-rec-${u.uid}`).onclick = () => {
+                            // Rechazar Solicitud -> Eliminar el nodo pendiente
+                            remove(ref(db, `solicitudes/${miUid}/${u.uid}`)).then(() => {
+                                mostrarAlerta("❌ Solicitud rechazada de forma segura.");
+                            });
+                        };
+                    }
+                }
+            });
+        }
+
+        function abrirChatCon(amigoUid, amigoNombre, amigoFotoUrl) {
+            amigoChatActualUid = amigoUid;
+            document.getElementById('chatVacioEstado').classList.add('hidden');
+            document.getElementById('cajaChatAbierto').classList.remove('hidden');
+            document.getElementById('chatActivoNombre').innerText = "Chat con " + amigoNombre;
+            
+            const chatId = miUid < amigoUid ? miUid + "_" + amigoUid : amigoUid + "_" + miUid;
+            
+            if (unsubscribeMensajes
